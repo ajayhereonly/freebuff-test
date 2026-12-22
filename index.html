@@ -12,7 +12,7 @@
   <section id="home" class="card">
     <div class="kicker">IAF AGNIVEER VAYU &middot; REASONING</div>
     <h1>Series &amp; Alphabet <span>Quiz</span></h1>
-    <p class="lead">54 practice questions with answers. Choose a topic, answer one by one, and see your score at the end.</p>
+    <p class="lead">54 practice questions with answers. Choose a topic, answer one by one, and see your score at the end. Your progress is saved, so a refresh will not lose it.</p>
 
     <div class="stats">
       <div><b>54</b><small>questions</small></div>
@@ -20,11 +20,13 @@
       <div><b>10 min</b><small>suggested time</small></div>
     </div>
 
+    <div id="resume" class="resume hidden"></div>
+
     <h2>Pick a topic</h2>
     <div class="topics" id="topics"></div>
 
     <label class="toggle"><input type="checkbox" id="shuffle" checked> Shuffle questions</label>
-    <button class="primary" id="start">Start quiz</button>
+    <button class="primary" id="start">Start new quiz</button>
     <p class="note">Figure-based series questions are not included here because their images are not in the source file.</p>
   </section>
 
@@ -38,7 +40,7 @@
     <h2 id="qtext"></h2>
     <div class="options" id="options"></div>
     <footer class="row">
-      <button class="ghost" id="quit">Quit</button>
+      <button class="ghost" id="quit">Pause</button>
       <button class="primary" id="next" disabled>Next</button>
     </footer>
   </section>

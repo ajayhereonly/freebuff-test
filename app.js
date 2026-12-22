@@ -7,6 +7,7 @@ const TOPICS = [
 const TAG = { num: 'Number Series', alpha: 'Letter & Alphabet', alnum: 'Alphanumeric Series' };
 const KEY = ['A', 'B', 'C', 'D'];
 const TIME_LIMIT = 10 * 60;
+const STORE_KEY = 'vayu-reasoning-quiz-progress-v1';
 
 const $ = id => document.getElementById(id);
 const state = { topic: 'all', list: [], i: 0, pick: null, score: 0, answers: [], timeLeft: TIME_LIMIT, timer: null };
@@ -18,6 +19,34 @@ function shuffle(a) {
     [a[i], a[j]] = [a[j], a[i]];
   }
   return a;
+}
+
+function saveProgress() {
+  if (!state.list.length) return;
+  try {
+    localStorage.setItem(STORE_KEY, JSON.stringify({
+      v: 1,
+      topic: state.topic,
+      ids: state.list.map(q => q.id),
+      i: state.i,
+      timeLeft: state.timeLeft,
+      answers: state.answers.map(a => ({ id: a.q.id, pick: a.pick })),
+    }));
+  } catch (e) { /* storage full or blocked: quiz still works */ }
+}
+
+function clearProgress() {
+  try { localStorage.removeItem(STORE_KEY); } catch (e) {}
+}
+
+function readSaved() {
+  try {
+    const s = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
+    if (!s || s.v !== 1 || !Array.isArray(s.ids)) return null;
+    const list = s.ids.map(id => QUESTIONS.find(q => q.id === id)).filter(Boolean);
+    if (!list.length) return null;
+    return { topic: s.topic || 'all', list, i: Math.min(s.i || 0, list.length - 1), timeLeft: s.timeLeft || TIME_LIMIT, answers: s.answers || [] };
+  } catch (e) { return null; }
 }
 
 function show(id) {
@@ -37,6 +66,18 @@ function renderTopics() {
   }
 }
 
+function renderResume() {
+  const box = $('resume');
+  const s = readSaved();
+  if (!s) { box.classList.add('hidden'); box.innerHTML = ''; return; }
+  const done = s.answers.length;
+  const total = s.list.length;
+  box.classList.remove('hidden');
+  box.innerHTML = '<div><b>Quiz in progress</b><small>Question ' + Math.min(s.i + 1, total) + ' of ' + total + ' &middot; ' + done + ' answered</small></div>' +
+    '<div class="row"><button class="ghost" id="resumeBtn">Resume</button></div>';
+  $('resumeBtn').onclick = resumeSaved;
+}
+
 function buildList() {
   let list = state.topic === 'all' ? QUESTIONS.slice() : QUESTIONS.filter(q => q.sec === state.topic);
   if ($('shuffle').checked) list = shuffle(list);
@@ -44,12 +85,38 @@ function buildList() {
 }
 
 function startQuiz() {
+  clearProgress();
   state.list = buildList();
   state.i = 0; state.score = 0; state.answers = []; state.pick = null;
   state.timeLeft = TIME_LIMIT;
   clearInterval(state.timer);
   state.timer = setInterval(tick, 1000);
+  saveProgress();
   drawTimer();
+  show('quiz');
+  drawQ();
+}
+
+function resumeSaved() {
+  const s = readSaved();
+  if (!s) { renderResume(); return; }
+  state.topic = s.topic;
+  state.list = s.list;
+  state.i = s.i;
+  state.timeLeft = Math.max(1, s.timeLeft);
+  state.answers = [];
+  state.score = 0;
+  for (const a of s.answers) {
+    const q = state.list.find(x => x.id === a.id);
+    if (!q) continue;
+    const good = a.pick === q.a;
+    state.answers.push({ q, pick: a.pick, good });
+    if (good) state.score++;
+  }
+  clearInterval(state.timer);
+  state.timer = setInterval(tick, 1000);
+  drawTimer();
+  if (state.answers.length >= state.list.length) { finish(); return; }
   show('quiz');
   drawQ();
 }
@@ -57,6 +124,7 @@ function startQuiz() {
 function tick() {
   state.timeLeft--;
   drawTimer();
+  saveProgress();
   if (state.timeLeft <= 0) finish();
 }
 
@@ -64,6 +132,18 @@ function drawTimer() {
   const m = Math.max(0, Math.floor(state.timeLeft / 60));
   const s = Math.max(0, state.timeLeft % 60);
   $('timer').textContent = m + ':' + String(s).padStart(2, '0');
+}
+
+function lockOptions(q, idx) {
+  state.pick = idx;
+  const btns = $('options').querySelectorAll('.opt');
+  btns.forEach((b, j) => {
+    b.disabled = true;
+    if (j === q.a) b.classList.add('good');
+    else if (j === idx) b.classList.add('bad');
+  });
+  $('fill').style.width = ((state.i + 1) / state.list.length * 100) + '%';
+  $('next').disabled = false;
 }
 
 function drawQ() {
@@ -84,32 +164,28 @@ function drawQ() {
   });
   $('next').disabled = true;
   $('next').textContent = state.i === state.list.length - 1 ? 'Finish' : 'Next';
+  const prev = state.answers.find(a => a.q.id === q.id);
+  if (prev) lockOptions(q, prev.pick);
 }
 
 function pick(idx) {
   if (state.pick !== null) return;
-  state.pick = idx;
   const q = state.list[state.i];
   const good = idx === q.a;
   if (good) state.score++;
   state.answers.push({ q, pick: idx, good });
-  const btns = $('options').querySelectorAll('.opt');
-  btns.forEach((b, j) => {
-    b.disabled = true;
-    if (j === q.a) b.classList.add('good');
-    else if (j === idx) b.classList.add('bad');
-  });
-  $('fill').style.width = ((state.i + 1) / state.list.length * 100) + '%';
-  $('next').disabled = false;
+  lockOptions(q, idx);
+  saveProgress();
 }
 
 function nextQ() {
-  if (state.i < state.list.length - 1) { state.i++; drawQ(); }
+  if (state.i < state.list.length - 1) { state.i++; saveProgress(); drawQ(); }
   else finish();
 }
 
 function finish() {
   clearInterval(state.timer);
+  clearProgress();
   const total = state.list.length;
   const done = state.answers.length;
   $('score').textContent = state.score + ' / ' + total;
@@ -135,7 +211,8 @@ function finish() {
 
 $('start').onclick = startQuiz;
 $('next').onclick = nextQ;
-$('quit').onclick = () => { clearInterval(state.timer); show('home'); };
+$('quit').onclick = () => { saveProgress(); clearInterval(state.timer); show('home'); renderTopics(); renderResume(); };
 $('again').onclick = startQuiz;
-$('homeBtn').onclick = () => { show('home'); renderTopics(); };
+$('homeBtn').onclick = () => { show('home'); renderTopics(); renderResume(); };
 renderTopics();
+renderResume();

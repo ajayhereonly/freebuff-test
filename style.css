@@ -11,7 +11,7 @@ body{
 }
 main{max-width:720px;margin:0 auto}
 .card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:24px 22px;box-shadow:0 10px 30px rgba(20,40,80,.07)}
-.hidden{display:none}
+.hidden{display:none !important}
 .kicker{font-size:11px;letter-spacing:1.6px;color:var(--blue);font-weight:700}
 h1{font-size:30px;line-height:1.15;margin:8px 0 10px;color:var(--navy)}
 h1 span{color:var(--blue)}
@@ -77,3 +77,8 @@ button:disabled{opacity:.45;cursor:not-allowed}
   .topics{grid-template-columns:1fr}
   #qtext{font-size:17px}
 }
+.resume{display:flex;flex-direction:column;gap:6px;background:#eef6ff;border:1.5px solid var(--blue);border-radius:14px;padding:14px;margin:0 0 6px}
+.resume b{display:block;color:var(--navy);font-size:15px}
+.resume small{display:block;color:var(--muted);font-size:12.5px;margin-top:3px}
+.resume .row{margin-top:4px}
+.resume .ghost{flex:0 0 130px;border-color:var(--blue);color:var(--navy);font-weight:700}
