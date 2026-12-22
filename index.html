@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IAF Agniveer Vayu: Series &amp; Alphabet Quiz</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="app">
+
+  <section id="home" class="card">
+    <div class="kicker">IAF AGNIVEER VAYU &middot; REASONING</div>
+    <h1>Series &amp; Alphabet <span>Quiz</span></h1>
+    <p class="lead">54 practice questions with answers. Choose a topic, answer one by one, and see your score at the end.</p>
+
+    <div class="stats">
+      <div><b>54</b><small>questions</small></div>
+      <div><b>3</b><small>topics</small></div>
+      <div><b>10 min</b><small>suggested time</small></div>
+    </div>
+
+    <h2>Pick a topic</h2>
+    <div class="topics" id="topics"></div>
+
+    <label class="toggle"><input type="checkbox" id="shuffle" checked> Shuffle questions</label>
+    <button class="primary" id="start">Start quiz</button>
+    <p class="note">Figure-based series questions are not included here because their images are not in the source file.</p>
+  </section>
+
+  <section id="quiz" class="card hidden">
+    <header class="bar">
+      <span id="counter">Question 1 of 54</span>
+      <span id="timer">10:00</span>
+    </header>
+    <div class="progress"><i id="fill"></i></div>
+    <div class="tag" id="tag"></div>
+    <h2 id="qtext"></h2>
+    <div class="options" id="options"></div>
+    <footer class="row">
+      <button class="ghost" id="quit">Quit</button>
+      <button class="primary" id="next" disabled>Next</button>
+    </footer>
+  </section>
+
+  <section id="result" class="card hidden">
+    <div class="kicker">RESULT</div>
+    <h1 id="score">0 / 0</h1>
+    <p id="verdict" class="lead"></p>
+    <div class="row">
+      <button class="primary" id="again">Try again</button>
+      <button class="ghost" id="homeBtn">Change topic</button>
+    </div>
+    <h2>Check your answers</h2>
+    <ol id="review" class="review"></ol>
+  </section>
+
+</main>
+<script src="questions.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
